@@ -147,6 +147,21 @@ function AppShellContent({ initialState }: { initialState: AppState }) {
     setDeleteOpen(false)
   }
 
+  async function handleSavePreferences(preferences: AppState["preferences"]) {
+    const response = await fetch("/api/preferences", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(preferences),
+    })
+
+    if (!response.ok) {
+      throw new Error(await response.text())
+    }
+
+    const nextState = (await response.json()) as AppState
+    setState(nextState)
+  }
+
   async function handleApply() {
     if (!selectedProfile) {
       return
@@ -241,7 +256,7 @@ function AppShellContent({ initialState }: { initialState: AppState }) {
       <ApplyDialog open={applyOpen} onOpenChange={setApplyOpen} profile={selectedProfile} onConfirm={handleApply} />
       <RenameProfileDialog open={renameOpen} onOpenChange={setRenameOpen} value={renameDraft} onValueChange={setRenameDraft} onConfirm={handleRename} />
       <DeleteProfileDialog open={deleteOpen} onOpenChange={setDeleteOpen} profileName={selectedProfile?.name ?? ""} onConfirm={handleDelete} />
-      <PreferencesPanel />
+      <PreferencesPanel preferences={state.preferences} currentPath={state.live.path} onSave={handleSavePreferences} />
     </div>
   )
 }

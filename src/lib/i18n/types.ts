@@ -14,6 +14,13 @@ export interface UiMessages {
     title: string
     description: string
     languageLabel: string
+    configPathLabel: string
+    defaultMode: string
+    directoryMode: string
+    fileMode: string
+    directoryLabel: string
+    fileLabel: string
+    save: string
   }
   tabs: {
     overview: string

@@ -12,12 +12,18 @@ import type { ProfileMetadata, StoredIndex } from "@/lib/config/types"
 const emptyIndex: StoredIndex = {
   activeProfileId: null,
   profiles: [],
+  preferences: {
+    liveConfig: { mode: "default" },
+  },
 }
 
 function createEmptyIndex(): StoredIndex {
   return {
     activeProfileId: emptyIndex.activeProfileId,
     profiles: [],
+    preferences: {
+      liveConfig: { mode: "default" },
+    },
   }
 }
 
@@ -35,6 +41,7 @@ export async function readIndex(): Promise<StoredIndex> {
     return {
       activeProfileId: parsed.activeProfileId ?? null,
       profiles: parsed.profiles ?? [],
+      preferences: parsed.preferences ?? createEmptyIndex().preferences,
     }
   } catch {
     return createEmptyIndex()
@@ -59,18 +66,18 @@ export async function deleteProfileContent(fileName: string) {
   await fs.rm(path.join(getProfilesDir(), fileName), { force: true })
 }
 
-export async function readLiveConfig() {
-  return fs.readFile(getLiveConfigPath(), "utf8")
+export async function readLiveConfig(liveConfigPath = getLiveConfigPath()) {
+  return fs.readFile(liveConfigPath, "utf8")
 }
 
-export async function writeLiveConfig(content: string) {
-  await fs.mkdir(path.dirname(getLiveConfigPath()), { recursive: true })
-  await fs.writeFile(getLiveConfigPath(), content, "utf8")
+export async function writeLiveConfig(content: string, liveConfigPath = getLiveConfigPath()) {
+  await fs.mkdir(path.dirname(liveConfigPath), { recursive: true })
+  await fs.writeFile(liveConfigPath, content, "utf8")
 }
 
-export async function backupLiveConfig() {
+export async function backupLiveConfig(liveConfigPath = getLiveConfigPath()) {
   try {
-    const current = await readLiveConfig()
+    const current = await readLiveConfig(liveConfigPath)
     await ensureStorage()
     const backupName = `${new Date().toISOString().replace(/[:.]/g, "-")}-opencode.jsonc`
     const backupPath = path.join(getBackupsDir(), backupName)

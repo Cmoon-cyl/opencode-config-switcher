@@ -41,6 +41,19 @@ export interface AppState {
   profiles: ProfileDocument[]
   live: LiveState
   activeProfileId?: string | null
+  preferences: AppPreferences
+}
+
+export type LiveConfigPathMode = "default" | "directory" | "file"
+
+export interface LiveConfigPathPreference {
+  mode: LiveConfigPathMode
+  directory?: string
+  filePath?: string
+}
+
+export interface AppPreferences {
+  liveConfig: LiveConfigPathPreference
 }
 
 export interface CreateProfileInput {
@@ -59,4 +72,5 @@ export interface UpdateProfileInput {
 export interface StoredIndex {
   activeProfileId: string | null
   profiles: ProfileMetadata[]
+  preferences: AppPreferences
 }

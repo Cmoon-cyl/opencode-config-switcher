@@ -24,6 +24,9 @@ const state: AppState = {
     },
   ],
   activeProfileId: "profile-1",
+  preferences: {
+    liveConfig: { mode: "default" },
+  },
   live: {
     status: "missing",
     path: "C:/Users/Administrator/.config/opencode/opencode.json",
@@ -51,6 +54,22 @@ describe("AppShell", () => {
         return jsonResponse({
           ...state.profiles[0],
           name: "Renamed Work",
+        })
+      }
+
+      if (url.includes("/api/preferences")) {
+        return jsonResponse({
+          ...state,
+          preferences: {
+            liveConfig: {
+              mode: "directory",
+              directory: "/tmp/opencode",
+            },
+          },
+          live: {
+            ...state.live,
+            path: "/tmp/opencode/opencode.json",
+          },
         })
       }
 
@@ -131,6 +150,22 @@ describe("AppShell", () => {
 
     await waitFor(() => {
       expect(screen.queryAllByText("Work")).toHaveLength(0)
+    })
+  })
+
+  it("updates the live config path from preferences directory mode", async () => {
+    const user = userEvent.setup()
+
+    render(<AppShell initialState={state} />)
+
+    await user.click(screen.getByRole("button", { name: "Preferences" }))
+    await user.click(screen.getByRole("button", { name: "Directory" }))
+    await user.clear(screen.getByLabelText("Config directory"))
+    await user.type(screen.getByLabelText("Config directory"), "/tmp/opencode")
+    await user.click(screen.getByRole("button", { name: "Save preferences" }))
+
+    await waitFor(() => {
+      expect(screen.getByText("/tmp/opencode/opencode.json")).toBeInTheDocument()
     })
   })
 })

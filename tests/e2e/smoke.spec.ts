@@ -77,3 +77,13 @@ test("deletes a profile from the overview danger area", async ({ page, request }
 
   await expect(page.getByText(profileName)).toHaveCount(0)
 })
+
+test("updates live config path from preferences directory mode", async ({ page }) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Preferences" }).click()
+  await page.getByRole("button", { name: "Directory" }).click()
+  await page.getByLabel("Config directory").fill("/tmp/opencode")
+  await page.getByRole("button", { name: "Save preferences" }).click()
+
+  await expect(page.getByText("/tmp/opencode/opencode.json")).toBeVisible()
+})

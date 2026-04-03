@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto"
 
-import { APP_NAME, getLiveConfigPath } from "@/lib/config/constants"
+import { APP_NAME, buildLiveConfigPath } from "@/lib/config/constants"
 import { normalizeConfigText, parseConfigText, summarizeTopLevelKeys } from "@/lib/config/jsonc"
 import { validateConfigDocument } from "@/lib/config/schema"
 import {
@@ -16,6 +16,7 @@ import {
 } from "@/lib/config/storage"
 import type {
   AppState,
+  AppPreferences,
   CreateProfileInput,
   LiveState,
   ProfileDocument,
@@ -79,11 +80,22 @@ function buildLiveMessage(status: LiveState["status"]) {
   }
 }
 
+function resolveLiveConfigPath(preferences: AppPreferences) {
+  const fromEnv = process.env.OPENCODE_SWITCHER_LIVE_CONFIG_PATH
+  if (fromEnv) {
+    return fromEnv
+  }
+
+  return buildLiveConfigPath(preferences.liveConfig)
+}
+
 export async function getAppState(): Promise<AppState> {
   const { profiles, activeProfileId } = await getHydratedProfiles()
+  const index = await readIndex()
+  const liveConfigPath = resolveLiveConfigPath(index.preferences)
 
   try {
-    const liveContent = await readLiveConfig()
+    const liveContent = await readLiveConfig(liveConfigPath)
     const liveNormalized = normalizeConfigText(liveContent)
     const matchedProfile = profiles.find((profile) => normalizeConfigText(profile.content) === liveNormalized)
 
@@ -98,11 +110,12 @@ export async function getAppState(): Promise<AppState> {
       activeProfileId,
       live: {
         status,
-        path: getLiveConfigPath(),
+        path: liveConfigPath,
         matchedProfileId: matchedProfile?.id ?? null,
         message: buildLiveMessage(status),
         content: liveContent,
       },
+      preferences: index.preferences,
     }
   } catch {
     return {
@@ -110,12 +123,20 @@ export async function getAppState(): Promise<AppState> {
       activeProfileId,
       live: {
         status: "missing",
-        path: getLiveConfigPath(),
+        path: liveConfigPath,
         matchedProfileId: null,
         message: buildLiveMessage("missing"),
       },
+      preferences: index.preferences,
     }
   }
+}
+
+export async function updateAppPreferences(preferences: AppPreferences) {
+  const index = await readIndex()
+  index.preferences = preferences
+  await writeIndex(index)
+  return getAppState()
 }
 
 export async function createProfile(input: CreateProfileInput) {
@@ -187,7 +208,8 @@ export async function getProfile(id: string) {
 }
 
 export async function importLiveProfile(name: string, note: string) {
-  const content = await readLiveConfig()
+  const index = await readIndex()
+  const content = await readLiveConfig(resolveLiveConfigPath(index.preferences))
   return createProfile({
     name,
     note,
@@ -207,15 +229,16 @@ export async function importUploadedProfile(name: string, note: string, content:
 
 export async function applyProfile(id: string) {
   const profile = await getProfile(id)
+  const index = await readIndex()
+  const liveConfigPath = resolveLiveConfigPath(index.preferences)
   const validation = await buildValidation(profile.content)
   if (!validation.valid) {
     throw new Error(validation.issues[0]?.message ?? "Profile is invalid")
   }
 
-  const backupPath = await backupLiveConfig()
-  await writeLiveConfig(profile.content)
+  const backupPath = await backupLiveConfig(liveConfigPath)
+  await writeLiveConfig(profile.content, liveConfigPath)
 
-  const index = await readIndex()
   index.activeProfileId = id
   index.profiles = index.profiles.map((entry) =>
     entry.id === id
@@ -232,6 +255,6 @@ export async function applyProfile(id: string) {
     appName: APP_NAME,
     backupCreated: Boolean(backupPath),
     backupPath,
-    livePath: getLiveConfigPath(),
+    livePath: liveConfigPath,
   }
 }

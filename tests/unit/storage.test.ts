@@ -3,6 +3,10 @@ import os from "node:os"
 import path from "node:path"
 
 import {
+  buildLiveConfigPath,
+  getDefaultLiveConfigPath,
+} from "@/lib/config/constants"
+import {
   applyProfile,
   createProfile,
   deleteProfile,
@@ -114,5 +118,31 @@ describe("config service", () => {
     expect(renamed.name).toBe("Renamed Draft")
     expect(renamed.note).toBe("keep this note")
     expect(renamed.content).toBe('{"share":"manual"}')
+  })
+
+  it("resolves platform default live config paths", () => {
+    expect(getDefaultLiveConfigPath("win32", "C:\\Users\\cmoon")).toBe(
+      "C:\\Users\\cmoon\\.config\\opencode\\opencode.json",
+    )
+    expect(getDefaultLiveConfigPath("darwin", "/Users/cmoon")).toBe(
+      "/Users/cmoon/.config/opencode/opencode.json",
+    )
+    expect(getDefaultLiveConfigPath("linux", "/home/cmoon")).toBe(
+      "/home/cmoon/.config/opencode/opencode.json",
+    )
+  })
+
+  it("builds live config path from default directory and file modes", () => {
+    const home = "/home/cmoon"
+
+    expect(buildLiveConfigPath({ mode: "default" }, "linux", home)).toBe(
+      "/home/cmoon/.config/opencode/opencode.json",
+    )
+    expect(buildLiveConfigPath({ mode: "directory", directory: "/tmp/opencode" }, "linux", home)).toBe(
+      "/tmp/opencode/opencode.json",
+    )
+    expect(buildLiveConfigPath({ mode: "file", filePath: "/tmp/custom.json" }, "linux", home)).toBe(
+      "/tmp/custom.json",
+    )
   })
 })
