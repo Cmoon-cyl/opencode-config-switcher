@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OpenCode Config Switcher
 
-## Getting Started
+A local web application for managing multiple full `opencode.json` profiles, editing them as JSONC, comparing them against the live config, and applying one selected profile back to the real OpenCode config path with automatic backup creation.
 
-First, run the development server:
+## What It Does
+
+- stores multiple complete OpenCode config profiles
+- imports from the current live config or uploaded JSON/JSONC files
+- edits profiles in a Monaco-based JSONC editor
+- compares a saved profile against the current live config
+- applies one selected profile to `C:\Users\Administrator\.config\opencode\opencode.json`
+- keeps automatic backups before overwrite
+- detects drift between the saved library and the live config
+- supports profile rename and delete flows
+- supports UI language switching between English and Chinese
+
+## Stack
+
+- Next.js 16
+- React 19
+- TypeScript
+- shadcn/ui
+- Tailwind CSS
+- Monaco Editor
+- `jsonc-parser`
+- AJV
+- Jest + Testing Library
+- Playwright
+
+## Local Development
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Scripts
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev
+npm run build
+npm run start
+npm run lint
+npm test
+npm run test:e2e
+```
 
-## Learn More
+## Default Data Paths
 
-To learn more about Next.js, take a look at the following resources:
+Live config target:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+C:\Users\Administrator\.config\opencode\opencode.json
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+App data directory:
 
-## Deploy on Vercel
+```text
+%APPDATA%\opencode-config-switcher
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Inside the app data directory the project keeps:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `index.json`
+- `profiles/`
+- `backups/`
+
+## Testing
+
+Run the full verification suite:
+
+```bash
+npm run lint
+npm test
+npm run build
+npm run test:e2e
+```
+
+## Current UI Workflow
+
+- top bar for import, save, and apply
+- live config status strip
+- left rail for saved profiles
+- right work area with `Overview`, `Editor`, and `Diff`
+- app-owned bottom-left `Preferences` panel for UI language switching
+- rename and delete controls in the profile overview area
+
+## Notes
+
+- profile switching uses whole-file snapshots, not field-level merges
+- UI language switching only affects the application interface, not profile content
+- secrets are currently stored locally in plain text inside saved profile files
