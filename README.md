@@ -7,7 +7,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**一个本地化的 OpenCode 配置文件管理工具 — 像管理浏览器书签一样管理你的配置**
+**一个本地化的 OpenCode 配置文件管理工具，支持 Web UI 与 `ocs` CLI — 像管理浏览器书签一样管理你的配置**
 
 [功能特性](#-功能特性) • [工作原理](#-工作原理) • [界面预览](#-界面预览) • [本地开发](#-本地开发) • [技术栈](#-技术栈)
 
@@ -66,6 +66,7 @@
 - **档案管理** — 重命名、删除档案
 - **中英文切换** — 支持 UI 语言切换
 - **文件上传导入** — 支持拖拽或选择本地 JSON/JSONC 文件导入
+- **CLI 工具** — 支持 `ocs web`、`ocs list`、`ocs add`、`ocs switch`、`ocs remove`、`ocs path`
 
 ---
 
@@ -174,7 +175,7 @@ sequenceDiagram
 │ 档   │                                                 │
 │ 案   │                                                 │
 │ B    │  ┌──────────────────────────────┐               │
-│      │  │ 🌐 语言: 中文 / English      │               │  ← 偏好面板
+│      │  │ 🌐 语言 + 当前配置路径设置    │               │  ← 偏好面板
 └──────┴──┴──────────────────────────────┴───────────────┘
 ```
 
@@ -222,9 +223,16 @@ opencode-config-switcher/
 │       ├── i18n/                     # 国际化
 │       └── utils.ts                  # 工具函数
 │
+├── src/cli/                          # `ocs` CLI
+│   ├── index.ts                      # CLI 入口
+│   ├── commands.ts                   # 子命令实现
+│   └── web.ts                        # 打开/启动网页端
+│
 ├── tests/
 │   ├── unit/                         # Jest 单元测试
 │   │   ├── app-shell.test.tsx
+│   │   ├── cli.test.ts
+│   │   ├── cli-smoke.test.ts
 │   │   ├── jsonc.test.ts
 │   │   ├── schema.test.ts
 │   │   └── storage.test.ts
@@ -269,6 +277,7 @@ npm run dev
 | 命令 | 说明 |
 |------|------|
 | `npm run dev` | 启动开发服务器（Turbopack） |
+| `npm run build:cli` | 构建 `ocs` CLI |
 | `npm run build` | 生产构建 |
 | `npm run start` | 启动生产服务器 |
 | `npm run lint` | ESLint 代码检查 |
@@ -280,6 +289,60 @@ npm run dev
 
 ```bash
 npm run lint && npm test && npm run build && npm run test:e2e
+```
+
+## 🧰 CLI 用法
+
+### 安装为全局命令
+
+在项目目录中执行：
+
+```bash
+npm run build:cli
+npm install -g .
+```
+
+安装完成后可直接使用：
+
+```bash
+ocs help
+```
+
+### 常用命令
+
+```bash
+ocs web
+ocs list
+ocs add <path> [name]
+ocs add --cur [name]
+ocs switch <name-or-id>
+ocs remove <name-or-id>
+ocs path --show
+ocs path --default
+ocs path --dir <directory>
+ocs path --file <file>
+```
+
+### 命令说明
+
+- `ocs web`：打开网页版
+- `ocs list`：列出所有已保存档案
+- `ocs add <path> [name]`：从指定 `opencode.json` / JSONC 文件导入
+- `ocs add --cur [name]`：从当前 live `opencode.json` 导入
+- `ocs switch <name-or-id>`：切换到某个已保存档案
+- `ocs remove <name-or-id>`：显示档案名、ID、实际文件路径，并要求输入 `y/n` 确认删除
+- `ocs path --show`：查看当前生效的 live config 路径
+- `ocs path --default`：切回平台默认路径
+- `ocs path --dir <directory>`：设置目录模式，自动拼接 `opencode.json`
+- `ocs path --file <file>`：设置完整文件路径
+
+### 每个命令的帮助
+
+```bash
+ocs add --help
+ocs switch --help
+ocs remove --help
+ocs path --help
 ```
 
 ---
@@ -310,12 +373,22 @@ npm run lint && npm test && npm run build && npm run test:e2e
 ### 默认路径
 
 ```text
-在线配置目标：
-  C:\Users\Administrator\.config\opencode\opencode.json
+在线配置目标（默认按平台推断，可在 Preferences 或 CLI 中覆盖）：
+  Windows: %USERPROFILE%\.config\opencode\opencode.json
+  macOS:   ~/.config/opencode/opencode.json
+  Linux:   ~/.config/opencode/opencode.json
 
 应用数据目录：
-  %APPDATA%\opencode-config-switcher\
+  Windows: %APPDATA%\opencode-config-switcher\
+  macOS/Linux: ~/.opencode-config-switcher/
 ```
+
+### 路径覆盖方式
+
+你可以通过两种方式修改当前 live config 路径：
+
+- Web UI 左下角 `Preferences`
+- CLI `ocs path --default|--dir|--file`
 
 ### 数据目录结构
 

@@ -207,6 +207,16 @@ export async function getProfile(id: string) {
   return hydrateProfile(profile)
 }
 
+export async function findProfilesByNameOrId(value: string) {
+  const state = await getAppState()
+  const byId = state.profiles.filter((profile) => profile.id === value)
+  if (byId.length) {
+    return byId
+  }
+
+  return state.profiles.filter((profile) => profile.name === value)
+}
+
 export async function importLiveProfile(name: string, note: string) {
   const index = await readIndex()
   const content = await readLiveConfig(resolveLiveConfigPath(index.preferences))

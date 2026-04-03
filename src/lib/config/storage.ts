@@ -66,6 +66,10 @@ export async function deleteProfileContent(fileName: string) {
   await fs.rm(path.join(getProfilesDir(), fileName), { force: true })
 }
 
+export function getProfileFilePath(fileName: string) {
+  return path.join(getProfilesDir(), fileName)
+}
+
 export async function readLiveConfig(liveConfigPath = getLiveConfigPath()) {
   return fs.readFile(liveConfigPath, "utf8")
 }

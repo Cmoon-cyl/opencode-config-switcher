@@ -8,6 +8,10 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run dev",
+    env: {
+      OPENCODE_SWITCHER_APP_DATA_DIR: "./.playwright-data",
+      OPENCODE_SWITCHER_LIVE_CONFIG_PATH: "./.playwright-data/live/opencode.json",
+    },
     port: 3000,
     reuseExistingServer: true,
     timeout: 120_000,

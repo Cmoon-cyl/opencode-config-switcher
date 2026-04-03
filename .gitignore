@@ -14,6 +14,7 @@
 /coverage
 /test-results
 /playwright-report
+/.playwright-data
 
 # next.js
 /.next/
@@ -21,6 +22,8 @@
 
 # production
 /build
+/dist
+*.tgz
 
 # misc
 .DS_Store
